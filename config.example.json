@@ -1,0 +1,19 @@
+{
+  "port": 8080,
+  "password": "cambiar123",
+  "serverDir": "C:\\MinePanel\\servidores\\mi-servidor",
+  "jar": "server.jar",
+  "javaPath": "java",
+  "minRam": "1G",
+  "maxRam": "4G",
+  "extraArgs": "",
+  "startCommand": "",
+  "publicAddress": "",
+  "autoRestart": false,
+  "autoBackupHours": 0,
+  "keepBackups": 10,
+  "myPlayer": "",
+  "bedrockAddress": "",
+  "minecraftDir": "",
+  "itemLang": "es_mx"
+}

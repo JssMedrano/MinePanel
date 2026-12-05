@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#3c8527">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MinePanel">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>MinePanel Moderador</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body{background:var(--dirt) 0 0/48px 48px;background-color:#1e140c;padding-bottom:76px;font-size:16px;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+  .top{position:sticky;top:0;z-index:5;background:var(--grass) 0 0/48px 48px;border-bottom:3px solid #000;padding:10px 12px calc(10px) 12px;display:flex;align-items:center;gap:10px}
+  .top .t{flex:1;font-weight:700;font-size:20px;text-shadow:2px 2px #000;line-height:1.1}
+  .top .t small{display:block;font-size:13px;font-weight:400;color:#eee}
+  .pill{font:600 14px var(--font);padding:3px 10px;border:2px solid #000;background:#a52a24;text-shadow:1px 1px #000;white-space:nowrap}
+  .pill.online{background:#3c8527}.pill.starting,.pill.stopping{background:#b8860b}
+  .wrap{padding:12px}
+  .tab{display:none}.tab.on{display:block}
+  .nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--stone) 0 0/48px 48px;border-top:3px solid #000;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:6px;z-index:6}
+  .nav button{font:600 13px var(--font);color:#fff;text-shadow:1px 1px #000;border:2px solid #000;background:#6f6f6f;box-shadow:inset 2px 2px #a9a9a9,inset -2px -3px #3f3f3f;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .nav button b{font-size:20px;line-height:1}
+  .nav button.on{background:#3c8527;box-shadow:inset 2px 2px #6cc349,inset -2px -3px #1d4d13}
+  .pcard{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+  .pcard img{width:44px;height:44px;image-rendering:pixelated}
+  .pcard .n{flex:1;font-weight:700;font-size:18px;color:#fff;text-shadow:2px 2px #3f3f3f}
+  .pcard .n small{display:block;font-weight:400;font-size:13px;color:#222;text-shadow:none}
+  .pcard .arrow{font-size:22px;color:#fff;text-shadow:2px 2px #000}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .grid .btn,.grid3 .btn{padding:12px 6px;font-size:15px;text-align:center}
+  .sec{font-weight:700;color:#3f3f3f;margin:14px 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.5px}
+  .gui .sec:first-child{margin-top:0}
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end}
+  .sheet{width:100%;max-height:88vh;overflow:auto;margin:0;border-bottom:0;padding-bottom:calc(16px + env(safe-area-inset-bottom));animation:up .18s ease-out}
+  @keyframes up{from{transform:translateY(40px);opacity:.4}}
+  .sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .sheet-head img{width:40px;height:40px;image-rendering:pixelated}
+  .sheet-head b{flex:1;font-size:20px;color:#fff;text-shadow:2px 2px #3f3f3f}
+  .items{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:34vh;overflow:auto;padding:2px}
+  .items button{border:0;padding:8px 4px;font:14px var(--font);color:#fff;text-shadow:1px 1px #3f3f3f;cursor:pointer;min-height:54px}
+  .items button img{width:32px;height:32px;image-rendering:pixelated;object-fit:cover;object-position:top;display:block;margin:0 auto 3px}
+  .items button small{display:block;font:13px var(--mono);color:#222;text-shadow:none;word-break:break-all}
+  .items button.sel{background:#3c8527}
+  input,select{width:100%;font-size:18px}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;font:600 14px var(--font);color:#fff;text-shadow:1px 1px #3f3f3f;border:2px solid #000;background:#6f6f6f;box-shadow:inset 2px 2px #a9a9a9,inset -2px -3px #3f3f3f;padding:6px 10px;white-space:nowrap}
+  .chip small{font:13px var(--mono);color:#ddd}
+  .chipimg{width:20px;height:20px;vertical-align:middle;border:1px solid #000;margin-right:2px}
+  .chip.on{background:#3c8527;box-shadow:inset 2px 2px #6cc349,inset -2px -3px #1d4d13}
+  .qty{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+  .qty button{padding:8px 0}
+  .console{height:52vh;font-size:17px}
+  .mini-log{font:16px/1.2 var(--mono);background:rgba(0,0,0,.75);color:#ddd;padding:6px 8px;max-height:110px;overflow:hidden;border:2px solid #000;margin-top:10px}
+  .toast{left:10px;right:10px;width:auto;top:-120px}
+  .toast.show{top:calc(10px + env(safe-area-inset-top))}
+  .empty{color:#ddd;text-shadow:1px 1px #000;text-align:center;padding:30px 10px}
+  .row{display:flex;gap:8px;align-items:center}
+  .syncbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 12px;font-size:13px;background:rgba(0,0,0,.6);color:#cfc;text-shadow:1px 1px #000;position:sticky;top:57px;z-index:4}
+  .syncbar.pending{background:#5c4a00;color:#ffe680;z-index:30}
+  .syncbar.bad{background:#5c1512;color:#ffd0d0}
+  .syncbar .btn{padding:2px 10px;font-size:13px}
+  .nav button{position:relative}
+  .nav .dot{position:absolute;top:2px;right:6px;background:#e5534b;color:#fff;font:12px var(--font);border:1px solid #000;padding:0 4px;min-width:16px}
+  /* ----- chat estilo WhatsApp ----- */
+  #t-chat{margin:-12px}
+  .wa-list{background:#fff;min-height:calc(100vh - 140px)}
+  .wa-top{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#075e54;color:#fff;position:sticky;top:57px;z-index:2}
+  .wa-top b{font:600 20px system-ui,sans-serif}
+  .wa-top input{flex:1;font:15px system-ui,sans-serif;background:#0b7a6d;border:0;color:#fff;border-radius:18px;padding:7px 12px}
+  .wa-top input::placeholder{color:#cde}
+  .wa-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid #eee;cursor:pointer;font-family:system-ui,sans-serif;color:#111;text-shadow:none}
+  .wa-item:active{background:#f0f0f0}
+  .wa-av{position:relative;width:48px;height:48px;flex-shrink:0;border-radius:50%;overflow:hidden;background:#ddd;display:flex;align-items:center;justify-content:center;font-size:26px}
+  .wa-av img{width:100%;height:100%;image-rendering:pixelated}
+  .wa-av-wrap{position:relative}
+  .wa-on{position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:#25d366;border:2px solid #fff}
+  .wa-mid{flex:1;min-width:0}
+  .wa-mid b{display:block;font-size:16px;font-weight:600;color:#111}
+  .wa-mid span{display:block;font-size:14px;color:#667;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wa-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:#889}
+  .wa-right.unread{color:#25d366;font-weight:600}
+  .wa-badge{background:#25d366;color:#fff;border-radius:11px;min-width:22px;height:22px;font:600 12px system-ui;display:flex;align-items:center;justify-content:center;padding:0 6px}
+  .wa-conv{display:flex;flex-direction:column;height:calc(100vh - 57px - 72px);background:#efeae2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M10 10h4v4h-4zM40 25h3v3h-3zM25 45h4v4h-4z' fill='%23d9d2c5'/%3E%3C/svg%3E")}
+  .wa-head{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#075e54;color:#fff;font-family:system-ui,sans-serif;text-shadow:none}
+  .wa-head .wa-av{width:40px;height:40px;font-size:22px}
+  .wa-back,.wa-act{background:none;border:0;color:#fff;font-size:24px;padding:0 6px}
+  .wa-title{flex:1;min-width:0}.wa-title b{display:block;font-size:17px}.wa-title small{font-size:13px;color:#cfe}
+  .wa-msgs{flex:1;overflow-y:auto;padding:10px 10px 4px;display:flex;flex-direction:column;gap:3px;font-family:system-ui,sans-serif;text-shadow:none}
+  .wa-b{max-width:80%;padding:6px 9px 4px;border-radius:8px;font-size:15px;line-height:1.35;color:#111;background:#fff;box-shadow:0 1px .5px rgba(0,0,0,.13);position:relative;word-wrap:break-word;align-self:flex-start}
+  .wa-b.me{align-self:flex-end;background:#d9fdd3}
+  .wa-b.first{margin-top:6px}
+  .wa-b.first::before{content:"";position:absolute;top:0;left:-7px;border:7px solid transparent;border-top-color:#fff;border-right-color:#fff;border-width:0 8px 8px 0}
+  .wa-b.me.first::before{left:auto;right:-7px;border-width:0 0 8px 8px;border-color:transparent;border-top-color:#d9fdd3;border-left-color:#d9fdd3}
+  .wa-b .who{display:block;font-size:13px;font-weight:600;margin-bottom:1px}
+  .wa-b .tm{float:right;font-size:11px;color:#667;margin:6px 0 -2px 10px}
+  .wa-b .tm .ok{color:#53bdeb}
+  .wa-sys{align-self:center;background:#fff8c5;color:#555;font-size:12.5px;padding:4px 10px;border-radius:7px;margin:4px 0;box-shadow:0 1px .5px rgba(0,0,0,.1);text-align:center;max-width:90%}
+  .wa-day{align-self:center;background:#fff;color:#556;font-size:12px;padding:4px 10px;border-radius:7px;margin:8px 0 4px;box-shadow:0 1px .5px rgba(0,0,0,.1)}
+  .wa-bar{display:flex;gap:6px;padding:6px 8px;align-items:center}
+  .wa-bar input{flex:1;font:16px system-ui,sans-serif;border:0;border-radius:22px;padding:10px 16px;background:#fff;color:#111}
+  .wa-send{width:46px;height:46px;border-radius:50%;border:0;background:#00a884;color:#fff;font-size:20px;flex-shrink:0}
+  .wa-hint{align-self:center;font-size:12px;color:#556;background:#e1f3fb;border-radius:7px;padding:5px 10px;margin:4px 0 8px;text-align:center;max-width:92%}
+  /* ===== Lista de chats con tema de Minecraft ===== */
+  .wa-list{background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),var(--dirt) 0 0/48px 48px;background-color:#1e140c;padding-bottom:8px}
+  .wa-top{background:var(--stone) 0 0/48px 48px;border-bottom:3px solid #000}
+  .wa-top b{font:700 20px var(--font);text-shadow:2px 2px #3f3f3f}
+  .wa-top input{font:16px var(--font);background:#000;border:2px solid #a0a0a0;border-radius:0;color:#fff;padding:7px 10px;text-shadow:2px 2px #3f3f3f}
+  .wa-top input::placeholder{color:#888}
+  .wa-item{margin:8px 8px 0;border:2px solid #000;border-bottom:2px solid #000;background:#8b8b8b;box-shadow:inset 3px 3px #c6c6c6,inset -3px -3px #555;font-family:var(--font);color:#fff;text-shadow:2px 2px #3f3f3f}
+  .wa-item:active{background:#a0a0a0}
+  .wa-item .wa-av{border-radius:0;background:#373737;border:2px solid #000;box-shadow:inset 2px 2px #1f1f1f,inset -2px -2px #8b8b8b}
+  .wa-item .wa-av.mcg{background:#6f6f6f;box-shadow:inset 2px 2px #a9a9a9,inset -2px -2px #3f3f3f}
+  .wa-on{border-radius:0;background:#55ff55;border:2px solid #000;width:12px;height:12px}
+  .wa-mid b{color:#fff;font-weight:700;font-size:17px}
+  .wa-mid span{color:#e0e0e0;font-size:14px}
+  .wa-right{color:#e0e0e0;text-shadow:1px 1px #3f3f3f}
+  .wa-right.unread{color:#ffff55}
+  .wa-badge{border-radius:0;background:#d33;border:2px solid #000;font:700 13px var(--font);text-shadow:1px 1px #000}
+  /* ===== Chat General con estilo del chat de Minecraft ===== */
+  .wa-conv.mc{background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),var(--dirt) 0 0/48px 48px;background-color:#1e140c}
+  .wa-conv.mc .wa-head{background:var(--stone) 0 0/48px 48px;border-bottom:3px solid #000;font-family:var(--font);text-shadow:2px 2px #3f3f3f}
+  .wa-conv.mc .wa-head .wa-av{border-radius:0;background:none;border:2px solid #000;box-shadow:inset 2px 2px #a9a9a9,inset -2px -2px #3f3f3f;background-color:#6f6f6f}
+  .wa-conv.mc .wa-title small{color:#e0e0e0}
+  .wa-conv.mc .wa-msgs{gap:0;padding:8px 6px 6px;font-family:var(--font)}
+  .mc-l{background:rgba(0,0,0,.5);padding:3px 8px;font-size:16px;line-height:1.35;color:#fff;text-shadow:2px 2px 0 #3f3f3f;word-wrap:break-word;white-space:pre-wrap}
+  .mc-l .ts{color:#7f7f7f;text-shadow:1px 1px 0 #1f1f1f;font-size:12px;margin-right:6px}
+  .mc-day{align-self:center;color:#aaa;text-shadow:2px 2px 0 #2a2a2a;font-size:13px;padding:8px 0 4px}
+  .mc-hint{color:#aaa;text-shadow:2px 2px 0 #2a2a2a;font-size:13px;text-align:center;padding:4px 10px 8px;font-style:italic}
+  .mc-l .c-f{color:#fff;text-shadow:2px 2px 0 #3f3f3f}.mc-l .c-e{color:#ff5;text-shadow:2px 2px 0 #3f3f15}
+  .mc-l .c-6{color:#fa0;text-shadow:2px 2px 0 #2a2a00}.mc-l .c-7{color:#aaa;text-shadow:2px 2px 0 #2a2a2a}
+  .mc-l .c-a{color:#5f5;text-shadow:2px 2px 0 #153f15}.mc-l .c-5{color:#a0a;text-shadow:2px 2px 0 #2a002a}
+  .mc-l .c-d{color:#f5f;text-shadow:2px 2px 0 #3f153f}.mc-l .c-b{color:#5ff;text-shadow:2px 2px 0 #153f3f}
+  .mc-l .c-c{color:#f55;text-shadow:2px 2px 0 #3f1515}.mc-l i{font-style:italic}
+  .wa-conv.mc .wa-bar{background:rgba(0,0,0,.7);border-top:2px solid #000;padding:6px}
+  .wa-conv.mc .wa-bar input{border-radius:0;background:rgba(0,0,0,.6);color:#fff;font:16px var(--font);text-shadow:2px 2px #3f3f3f;border:2px solid #555;caret-color:#fff}
+  .wa-conv.mc .wa-bar input::placeholder{color:#888}
+  .wa-conv.mc .wa-send{border-radius:0;width:auto;height:auto;padding:9px 14px;font:600 15px var(--font);color:#fff;text-shadow:2px 2px #3f3f3f;border:2px solid #000;background:#6f6f6f;box-shadow:inset 2px 2px #a9a9a9,inset -2px -3px #3f3f3f}
+  .wa-av.mcg{border-radius:0;font-size:24px;background:#6f6f6f;border:2px solid #000;box-shadow:inset 2px 2px #a9a9a9,inset -2px -2px #3f3f3f}
+  .inv{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+  .sheet .s{aspect-ratio:1;background:#8b8b8b;box-shadow:inset 2px 2px #373737,inset -2px -2px #fff;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border:0}
+  .sheet .s img{width:78%;height:78%;image-rendering:pixelated;object-fit:cover;object-position:top}
+  .sheet .s .c{position:absolute;right:2px;bottom:0;font:14px var(--mono);color:#fff;text-shadow:1px 1px #000}
+  .sheet .s .dur{position:absolute;left:12%;right:12%;bottom:3px;height:3px;background:#000}
+  .sheet .s .dur i{display:block;height:100%}
+  .sheet .s .nm{font:9px var(--mono);color:#222;word-break:break-all;padding:2px;line-height:1}
+  .sheet .s.sel{box-shadow:inset 0 0 0 3px #fff}
+  .sheet .s.ench::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(170,80,255,.25),transparent 60%);pointer-events:none}
+  .eqrow{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:8px}
+  .ent-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:30vh;overflow:auto}
+  .ent-grid button{border:0;padding:10px 6px;font:15px var(--font);color:#fff;text-shadow:1px 1px #3f3f3f;text-align:left}
+  .ent-grid button small{display:block;font:12px var(--mono);color:#222;text-shadow:none}
+  .ent-grid button.sel{background:#3c8527}
+</style>
+</head>
+<body>
+
+<div id="login" class="login hidden">
+  <form id="loginForm" class="login-card" style="width:min(380px,92vw)">
+    <div class="logo big"><span class="cube"></span>MinePanel</div>
+    <div class="gui">
+      <h3>Contraseña del panel</h3>
+      <input type="password" id="loginPass" autocomplete="current-password">
+      <div id="loginErr" class="err"></div>
+      <button class="btn green" style="width:100%">Entrar</button>
+    </div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <div class="top">
+    <span class="cube"></span>
+    <div class="t">MinePanel<small id="addr"></small></div>
+    <span class="pill" id="pill">Apagado</span>
+  </div>
+  <div class="syncbar" id="syncBar"><span id="syncTxt">🟢 Sincronizado</span><button class="btn small hidden" id="syncBtn">🔄 Sincronizar</button></div>
+
+  <div class="wrap">
+    <!-- JUGADORES -->
+    <section class="tab on" id="t-players">
+      <div id="powerBox"></div>
+      <div id="plist"></div>
+      <div class="mini-log" id="miniLog"></div>
+    </section>
+
+    <!-- CHAT (estilo WhatsApp) -->
+    <section class="tab" id="t-chat">
+      <div id="waList" class="wa-list">
+        <div class="wa-top"><b>Chats</b><input id="waSearch" placeholder="🔍 Buscar jugador…"></div>
+        <div id="waItems"></div>
+      </div>
+      <div id="waConv" class="wa-conv hidden">
+        <div class="wa-head">
+          <button class="wa-back" id="waBack">←</button>
+          <span id="waAvatar"></span>
+          <div class="wa-title"><b id="waName"></b><small id="waSub"></small></div>
+          <button class="wa-act hidden" id="waMore">⋮</button>
+        </div>
+        <div class="wa-msgs" id="waMsgs"></div>
+        <form class="wa-bar" id="waForm">
+          <input id="waInput" placeholder="Mensaje" autocomplete="off" maxlength="250">
+          <button class="wa-send" aria-label="Enviar">➤</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- MUNDO -->
+    <section class="tab" id="t-world">
+      <div class="gui">
+        <button class="btn green" id="summonBtn" style="width:100%;padding:12px;font-size:17px">👾 Invocar criaturas</button>
+        <div class="sec">⭐ Lugares favoritos <small id="favWorld" style="text-transform:none;color:#555"></small></div>
+        <div id="favList"></div>
+        <div class="grid3" style="margin-top:6px">
+          <button class="btn" id="favMe">🙋 Guardar mi posición</button>
+          <button class="btn" id="favPlayer">👤 Posición de un jugador</button>
+          <button class="btn" id="favCoords">✏ Escribir coordenadas</button>
+        </div>
+        <div class="sec">🛏 Puntos de reaparición</div>
+        <div class="grid">
+          <button class="btn" id="spWorld">🌍 Spawn del mundo…</button>
+          <button class="btn" id="spPlayer">🛏 Reaparición de jugadores…</button>
+        </div>
+        <div class="sec">Hora</div>
+        <div class="grid3">
+          <button class="btn" data-c="time set day">☀ Día</button>
+          <button class="btn" data-c="time set noon">🌞 Mediodía</button>
+          <button class="btn" data-c="time set night">🌙 Noche</button>
+        </div>
+        <div class="sec">Clima</div>
+        <div class="grid3">
+          <button class="btn" data-c="weather clear">⛅ Despejado</button>
+          <button class="btn" data-c="weather rain">🌧 Lluvia</button>
+          <button class="btn" data-c="weather thunder">⛈ Tormenta</button>
+        </div>
+        <div class="sec">Dificultad</div>
+        <div class="grid">
+          <button class="btn" data-c="difficulty peaceful">🕊 Pacífico</button>
+          <button class="btn" data-c="difficulty easy">Fácil</button>
+          <button class="btn" data-c="difficulty normal">Normal</button>
+          <button class="btn" data-c="difficulty hard">💀 Difícil</button>
+        </div>
+        <div class="sec">Reglas</div>
+        <div class="grid">
+          <button class="btn green" data-c="gamerule keepInventory true">🎒 Conservar inventario: SÍ</button>
+          <button class="btn" data-c="gamerule keepInventory false">🎒 Conservar inventario: NO</button>
+          <button class="btn" data-c="gamerule mobGriefing false">💥 Creepers no rompen</button>
+          <button class="btn" data-c="gamerule mobGriefing true">💥 Creepers rompen</button>
+        </div>
+        <div class="sec">Todos los jugadores</div>
+        <div class="grid">
+          <button class="btn" data-c="effect give @a minecraft:instant_health 1 10">❤ Curar a todos</button>
+          <button class="btn" data-c="effect give @a minecraft:saturation 1 20">🍗 Alimentar a todos</button>
+          <button class="btn" id="tpAllHere">⇠ Traer a todos hacia mí</button>
+          <button class="btn" data-c="save-all">💾 Guardar mundo</button>
+        </div>
+        <div class="sec">Anuncio</div>
+        <div class="row"><input id="sayText" placeholder="Mensaje para todos…"><button class="btn green" id="sayBtn">Enviar</button></div>
+      </div>
+    </section>
+
+    <!-- CONSOLA -->
+    <section class="tab" id="t-console">
+      <pre class="console" id="console"></pre>
+      <form id="cmdForm" class="row" style="margin-top:8px">
+        <input id="cmdInput" placeholder="/comando" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="btn green">➤</button>
+      </form>
+    </section>
+
+    <!-- MÁS -->
+    <section class="tab" id="t-more">
+      <div class="gui">
+        <div class="sec">Servidor</div>
+        <div class="grid">
+          <button class="btn green" id="mStart">▶ Iniciar</button>
+          <button class="btn red" id="mStop">■ Detener</button>
+          <button class="btn" id="mRestart">↻ Reiniciar</button>
+          <button class="btn" id="mBackup">💾 Respaldo del mundo</button>
+        </div>
+        <div class="sec">Tu nombre en Minecraft</div>
+        <div class="row"><input id="meName" placeholder="ej: Steve"><button class="btn small green" id="meSave">Guardar</button></div>
+        <div id="appOnly" class="hidden"><div class="sec">App</div>
+          <p style="margin:0 0 8px;color:#2a2a2a" id="appServer"></p>
+          <button class="btn" id="changeSrv" style="width:100%">🔌 Cambiar dirección del servidor</button></div>
+        <div id="webOnly"><div class="sec">Instalar como app</div>
+        <p style="margin:0 0 8px;color:#2a2a2a" id="installTip"></p>
+        <button class="btn green hidden" id="installBtn">📲 Instalar app</button>
+        <a class="btn" href="/app.apk" id="apkLink" style="display:block;text-align:center;margin-top:6px">⬇ Descargar la app Android (APK)</a></div>
+        <div class="sec">Más opciones</div>
+        <a class="btn" href="/" style="display:block;text-align:center">🖥 Abrir el panel completo</a>
+        <button class="link" id="logout" style="margin-top:10px;color:#333;text-shadow:none">Cerrar sesión</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav">
+    <button class="on" data-t="players"><b>☺</b>Jugadores</button>
+    <button data-t="chat"><b>💬</b>Chat<span class="dot hidden" id="chatDot">0</span></button>
+    <button data-t="world"><b>🌍</b>Mundo</button>
+    <button data-t="console"><b>›_</b>Consola</button>
+    <button data-t="more"><b>☰</b>Más</button>
+  </nav>
+</div>
+
+<div id="sheet" class="sheet-bg hidden"><div class="sheet gui" id="sheetBody"></div></div>
+<div id="toast" class="toast"></div>
+<script src="movil.js"></script>
+</body>
+</html>

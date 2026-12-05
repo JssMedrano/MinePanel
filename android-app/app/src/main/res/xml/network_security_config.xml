@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El panel funciona en tu red con http (sin https), así que se permite -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

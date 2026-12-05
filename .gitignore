@@ -1,0 +1,26 @@
+# ---- Datos personales (NUNCA subir) ----
+config.json
+data/chat.json
+data/lang/
+
+# ---- Cosas que el panel crea o descarga al usarse ----
+node_modules/
+servidores/
+java/
+backups/
+packs/
+*.log
+
+# ---- App de Android: archivos generados y rutas de tu PC ----
+android-app/.gradle/
+android-app/.idea/
+android-app/local.properties
+android-app/app/build/
+android-app/build/
+*.apk
+*.aab
+
+# ---- Sistema ----
+Thumbs.db
+desktop.ini
+.DS_Store

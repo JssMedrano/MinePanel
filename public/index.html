@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MinePanel · Mi servidor</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#3c8527">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23573e2a'/><rect width='16' height='5' fill='%2359913a'/></svg>">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="login hidden">
+  <form id="loginForm" class="login-card">
+    <div class="logo big"><span class="cube"></span>MinePanel</div>
+    <span class="splash" id="splash">¡Ahora con autocompletado!</span>
+    <div class="gui">
+      <h3>Contraseña del panel</h3>
+      <input type="password" id="loginPass" style="width:100%" autofocus>
+      <div id="loginErr" class="err"></div>
+      <button class="btn green" style="width:100%">Entrar al servidor</button>
+    </div>
+  </form>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <aside class="sidebar">
+    <div class="grass"></div>
+    <div class="logo"><span class="cube"></span>MinePanel</div>
+    <nav>
+      <a href="#server" data-page="server"><i>⏻</i>Servidor</a>
+      <a href="#options" data-page="options"><i>⚙</i>Opciones</a>
+      <a href="#console" data-page="console"><i>›</i>Consola</a>
+      <a href="#players" data-page="players"><i>☺</i>Jugadores <span class="badge" id="navPlayers">0</span></a>
+      <a href="#mods" data-page="mods"><i>⧉</i>Mods / Plugins <span class="badge bad hidden" id="navModsBad">!</span></a>
+      <a href="#bedrock" data-page="bedrock"><i>📱</i>Móvil (Bedrock)</a>
+      <a href="#versions" data-page="versions"><i>⇅</i>Versiones</a>
+      <a href="#backups" data-page="backups"><i>⛁</i>Respaldos</a>
+      <a href="#packs" data-page="packs"><i>▦</i>Texturas</a>
+      <a href="#files" data-page="files"><i>▤</i>Archivos</a>
+      <a href="#phone" data-page="phone"><i>📱</i>App del celular</a>
+      <a href="#settings" data-page="settings"><i>✎</i>Ajustes del panel</a>
+    </nav>
+    <button id="logout" class="link">Cerrar sesión</button>
+  </aside>
+
+  <main>
+    <div id="taskbar" class="taskbar hidden">
+      <div class="tb-head"><b id="tbTitle"></b><button class="link" id="tbClose" title="Ocultar">✕</button></div>
+      <div class="xp"><div id="tbBar"></div></div>
+      <div id="tbText" class="tb-text"></div>
+    </div>
+    <div id="modAlert" class="alert hidden"></div>
+ <div id="orphanAlert" class="alert hidden">⚠ <b>Hay un servidor de Minecraft funcionando fuera del panel</b> (quedó encendido al cerrar MinePanel). No se puede iniciar otro hasta cerrarlo. <button class="btn small red" id="orphanKill" style="margin-left:8px">Cerrar servidor huérfano</button></div>
+    <div id="restartAlert" class="alert hidden">⚠ <b>Reinicia MinePanel</b> para activar las funciones nuevas (respaldos, versiones, revisión de mods): cierra la ventana negra de MinePanel y abre otra vez <b>INICIAR.bat</b>. Tu servidor de Minecraft se detendrá; inícialo de nuevo después.</div>
+    <!-- SERVIDOR -->
+    <section id="page-server" class="page">
+      <div class="server-head">
+        <div class="addr" id="addr" title="Clic para copiar">localhost:25565</div>
+        <div class="motd" id="motd"></div>
+      </div>
+      <div class="status-card">
+        <div class="status-label" id="statusLabel">Desconectado</div>
+        <div class="status-sub" id="statusSub"></div>
+        <div class="eula hidden" id="eulaBox">
+          Debes aceptar el <a href="https://aka.ms/MinecraftEULA" target="_blank">EULA de Minecraft</a> para iniciar el servidor.<br><br>
+          <button class="btn green small" id="eulaBtn">Aceptar EULA</button>
+        </div>
+        <div class="actions">
+          <button class="btn green huge" id="startBtn">Iniciar</button>
+          <button class="btn red huge hidden" id="stopBtn">Detener</button>
+          <button class="btn hidden" id="restartBtn">Reiniciar</button>
+          <button class="btn hidden" id="killBtn" title="Forzar cierre">Forzar</button>
+        </div>
+      </div>
+      <div class="gui">
+        <div class="tiles">
+          <div class="tile slot"><span>Software</span><b id="tSoft">-</b></div>
+          <div class="tile slot"><span>Jugadores</span><b id="tPlayers">0/20</b></div>
+          <div class="tile slot"><span>RAM asignada</span><b id="tRam">-</b></div>
+          <div class="tile slot"><span>Tiempo activo</span><b id="tUptime">-</b></div>
+        </div>
+        <div style="margin-top:10px"><span style="font-size:14px">Memoria del PC en uso: <b id="memTxt">-</b></span><div class="xp"><div id="memBar"></div></div></div>
+      </div>
+      <div class="gui">
+        <h3>Jugadores conectados</h3>
+        <div class="heads slot" id="srvHeads" style="padding:6px"></div>
+      </div>
+      <div class="gui" style="background:rgba(0,0,0,.4);box-shadow:none">
+        <pre class="console mini" id="miniConsole"></pre>
+      </div>
+      <p class="muted" id="lanBox"></p>
+    </section>
+
+    <!-- OPCIONES -->
+    <section id="page-options" class="page hidden">
+      <h2>Opciones del servidor</h2>
+      <p class="muted">Se guardan en <code>server.properties</code>. Reinicia el servidor para aplicarlas.</p>
+      <div class="gui"><div id="optGrid" class="opt-grid" style="margin:0"></div></div>
+      <details class="gui">
+        <summary>Todas las propiedades (avanzado)</summary>
+        <div id="optAll" class="opt-grid"></div>
+      </details>
+      <div class="gui danger">
+        <h3>☠ Zona peligrosa: resetear el mundo</h3>
+        <p style="margin:0 0 8px;color:#2a0000">Borra el mundo actual (Overworld, Nether y End) y genera uno nuevo desde cero al iniciar. Los jugadores, OPs, whitelist, mods y opciones se conservan.</p>
+        <div class="toolbar" style="align-items:center">
+          <label style="font-weight:600">Semilla nueva: <input id="rsSeed" placeholder="vacío = aleatoria" style="width:220px"></label>
+          <label style="font-weight:600">Tipo: <select id="rsType"><option value="">el mismo</option><option value="minecraft:normal">Normal</option><option value="minecraft:flat">Plano</option><option value="minecraft:large_biomes">Biomas grandes</option><option value="minecraft:amplified">Amplificado</option></select></label>
+        </div>
+        <label class="check"><input type="checkbox" id="rsBackup" checked> Hacer un respaldo del mundo actual antes (recomendado, se puede restaurar en Respaldos)</label>
+        <button class="btn red" id="rsGo">☠ Resetear mundo</button>
+      </div>
+    </section>
+
+    <!-- CONSOLA -->
+    <section id="page-console" class="page hidden">
+      <h2>Consola</h2>
+      <pre class="console" id="console"></pre>
+      <div class="cmd-wrap">
+        <div id="suggest" class="suggest hidden"></div>
+        <form id="cmdForm" class="cmd">
+          <div class="field">
+            <span class="slash">/</span>
+            <div class="ghost" id="ghost"></div>
+            <input id="cmdInput" autocomplete="off" spellcheck="false" placeholder="Escribe un comando…">
+          </div>
+          <button class="btn green">Enviar</button>
+        </form>
+        <div class="usage" id="usage"></div>
+      </div>
+      <div class="tip"><kbd>Tab</kbd> completar · <kbd>↑</kbd><kbd>↓</kbd> elegir sugerencia o historial · <kbd>Esc</kbd> cerrar · <span id="dataInfo"></span></div>
+      <div class="quick">
+        <button class="btn" data-cmd="time set day">☀ Día</button>
+        <button class="btn" data-cmd="weather clear">⛅ Despejado</button>
+        <button class="btn" data-cmd="save-all">💾 Guardar</button>
+        <button class="btn" data-cmd="list">👥 Lista</button>
+        <button class="btn" data-cmd="difficulty peaceful">Pacífico</button>
+        <button class="btn" data-cmd="difficulty normal">Normal</button>
+        <button class="btn" data-cmd="gamerule keepInventory true">Keep inventory</button>
+        <button class="btn" data-cmd="reload">↻ Reload</button>
+      </div>
+    </section>
+
+    <!-- JUGADORES -->
+    <section id="page-players" class="page hidden">
+      <h2>Jugadores</h2>
+      <p class="muted">Se actualiza solo. Las acciones se envían como comandos, así que el servidor debe estar en línea.</p>
+      <form id="playerForm" class="cmd">
+        <input id="playerName" placeholder="Nombre del jugador" list="knownPlayers" style="flex:1">
+        <datalist id="knownPlayers"></datalist>
+        <select id="playerAction">
+          <option value="whitelist add">Añadir a whitelist</option>
+          <option value="whitelist remove">Quitar de whitelist</option>
+          <option value="op">Dar OP</option>
+          <option value="deop">Quitar OP</option>
+          <option value="kick">Expulsar</option>
+          <option value="ban">Banear</option>
+          <option value="pardon">Desbanear</option>
+          <option value="gamemode creative">Modo creativo</option>
+          <option value="gamemode survival">Modo supervivencia</option>
+        </select>
+        <button class="btn green">Aplicar</button>
+      </form>
+      <div class="cols">
+        <div class="gui"><h3 style="display:flex;align-items:center;gap:8px">En línea <span class="badge" id="plCount">0</span><button class="btn green small" id="plGive" style="margin-left:auto">🎁 Dar ítem</button></h3><ul id="plOnline" class="plist"></ul></div>
+        <div class="gui"><h3>Whitelist</h3><ul id="plWhite" class="plist"></ul></div>
+        <div class="gui"><h3>Operadores</h3><ul id="plOps" class="plist"></ul></div>
+        <div class="gui"><h3>Baneados</h3><ul id="plBan" class="plist"></ul></div>
+      </div>
+    </section>
+
+    <!-- MODS -->
+    <section id="page-mods" class="page hidden">
+      <h2>Mods / Plugins</h2>
+      <div class="tabs" id="modTabs">
+        <button class="btn small" data-dir="browse">🔍 Buscar e instalar</button>
+        <button class="btn green small" data-dir="mods">Instalados: mods</button>
+        <button class="btn small" data-dir="plugins">Instalados: plugins</button>
+      </div>
+      <div class="gui hidden" id="mrPanel">
+        <div class="toolbar">
+          <input id="mrQ" placeholder="Buscar mods en Modrinth… ej: waystones, minimap, mob spawn" style="flex:1">
+          <select id="mrSort"><option value="relevance">Relevancia</option><option value="downloads">Más descargados</option><option value="updated">Actualizados</option><option value="newest">Nuevos</option></select>
+          <button class="btn green" id="mrGo">Buscar</button>
+        </div>
+        <div class="toolbar" style="margin-top:8px">
+          <input id="mrUrl" placeholder="…o pega un enlace de modrinth.com (de un mod o de una versión)" style="flex:1">
+          <button class="btn" id="mrUrlGo">Revisar enlace</button>
+        </div>
+        <p class="muted" id="mrInfo" style="color:#333;text-shadow:none"></p>
+        <div id="mrResolved"></div>
+        <div id="mrResults" class="mr-grid"></div>
+        <div style="text-align:center;margin-top:10px"><button class="btn small hidden" id="mrMore">Cargar más</button></div>
+      </div>
+      <div class="gui" id="modInstalled">
+        <div class="drop" id="modDrop">Arrastra aquí tus archivos <b>.jar</b> o <label class="link">elígelos<input type="file" id="modInput" multiple accept=".jar,.zip" hidden></label></div>
+        <p class="muted">Deben ser de la misma versión de Minecraft y del mismo cargador (Forge/Fabric) que tu servidor. Reinicia para aplicarlos.</p>
+        <div class="toolbar" style="margin-top:8px;align-items:center">
+          <button class="btn small" id="modOpenDir">📂 Ver carpeta</button>
+          <code id="modDirPath" style="color:#fff;font-size:16px;word-break:break-all"></code>
+        </div>
+        <div class="toolbar" style="margin-top:8px">
+          <button class="btn small" id="modCheckBtn">🔍 Revisar compatibilidad y buscar versiones correctas</button>
+          <span class="muted" id="modSrvInfo"></span>
+        </div>
+        <div id="modMissing"></div>
+        <div id="modFriends"></div>
+        <ul id="modList" class="flist slot"></ul>
+      </div>
+    </section>
+
+    <!-- MÓVIL / BEDROCK -->
+    <section id="page-bedrock" class="page hidden">
+      <h2>Jugar desde el móvil</h2>
+      <p class="muted">Con Geyser y Floodgate, los jugadores de Minecraft para móvil (Bedrock) pueden entrar a tu servidor Java sin comprar Java.</p>
+      <div class="gui">
+        <h3>Estado</h3>
+        <ul id="brChecks" class="plist"></ul>
+        <div class="toolbar" style="margin-top:10px">
+          <button class="btn green" id="brEnable">📱 Activar juego desde móvil</button>
+          <button class="btn hidden" id="brDisable">Desactivar</button>
+        </div>
+        <p class="muted" id="brNote" style="color:#333;text-shadow:none"></p>
+      </div>
+      <div class="gui">
+        <h3>Conexión desde fuera de tu casa (playit.gg)</h3>
+        <ol style="margin:0;padding-left:22px;line-height:1.7">
+          <li>Abre la web de playit.gg → <b>Tunnels → Add Tunnel</b>.</li>
+          <li>Tipo: <b>Minecraft Bedrock</b> · destino: <code>127.0.0.1</code> puerto <code id="brPort">19132</code>.</li>
+          <li>Copia la dirección y el puerto que te da playit y pégalos aquí:</li>
+        </ol>
+        <div class="toolbar" style="margin-top:6px"><input id="brAddr" placeholder="ej: ejemplo.gl.at.ply.gg:12345" style="flex:1"><button class="btn small" id="brAddrSave">Guardar</button></div>
+      </div>
+      <div class="gui">
+        <h3>Cómo entran tus amigos desde el móvil</h3>
+        <div id="brHow" class="slot" style="padding:10px;color:#fff;text-shadow:1px 1px #3f3f3f"></div>
+      </div>
+    </section>
+
+    <!-- VERSIONES -->
+    <section id="page-versions" class="page hidden">
+      <h2>Versiones</h2>
+      <div class="gui">
+        <h3>Servidor actual</h3>
+        <div id="verCurrent" class="slot" style="padding:10px"></div>
+      </div>
+      <div class="gui">
+        <h3>1. Elige el software</h3>
+        <div class="soft-grid" id="softGrid">
+          <button class="soft slot" data-t="vanilla"><b>Vanilla</b><span>El oficial de Mojang. Sin mods ni plugins.</span></button>
+          <button class="soft slot" data-t="paper"><b>Paper</b><span>Más rápido. Plugins (/plugins).</span></button>
+          <button class="soft slot" data-t="purpur"><b>Purpur</b><span>Paper con más opciones. Plugins.</span></button>
+          <button class="soft slot" data-t="fabric"><b>Fabric</b><span>Mods ligeros y modernos (/mods).</span></button>
+          <button class="soft slot" data-t="forge"><b>Forge</b><span>Mods clásicos y grandes modpacks.</span></button>
+        </div>
+      </div>
+      <div class="gui" id="verPick" style="display:none">
+        <h3>2. Elige la versión de Minecraft</h3>
+        <div class="toolbar"><input id="verSearch" placeholder="Buscar versión… ej: 1.20.1" style="flex:1">
+          <label class="check"><input type="checkbox" id="verAll"> Incluir versiones de prueba</label></div>
+        <div id="verList" class="ver-grid"></div>
+      </div>
+      <div class="gui" id="verInstall" style="display:none">
+        <h3>3. Instalar <span id="verChosen"></span></h3>
+        <div id="javaInfo" class="slot" style="padding:8px 10px;margin-bottom:10px"></div>
+        <label class="check">Nombre: <input id="verFolder" style="margin-left:6px;width:300px"></label>
+        <div class="toolbar" style="margin-top:8px">
+          <button class="btn" id="verDl">⬇ Solo descargar</button>
+          <button class="btn green" id="verDlAct">⬇ Descargar y activar</button>
+        </div>
+        <label class="check" style="margin-top:6px"><input type="checkbox" id="verCopyWorld" checked> Al activar, llevar mi mundo actual (y whitelist, OPs, opciones) a esta versión</label>
+        <p class="muted" style="color:#333;text-shadow:none">Se guarda en tu carpeta MinePanel\servidores. Tu servidor actual no se toca hasta que actives otra versión.</p>
+      </div>
+      <div class="gui">
+        <h3>Versiones descargadas</h3>
+        <ul id="instList" class="flist slot" style="margin:0"></ul>
+        <p class="muted" style="color:#333;text-shadow:none">Para activar otra versión el servidor debe estar detenido. Al activar puedes llevar tu mundo actual: antes se hace un respaldo.</p>
+      </div>
+    </section>
+
+    <!-- RESPALDOS -->
+    <section id="page-backups" class="page hidden">
+      <h2>Respaldos</h2>
+      <div class="gui">
+        <div class="toolbar">
+          <button class="btn green" id="bkWorld">💾 Respaldar el mundo</button>
+          <button class="btn" id="bkFull">📦 Respaldo completo (mundo + mods + config)</button>
+        </div>
+        <p class="muted">Se puede respaldar con el servidor encendido: el panel guarda el mundo antes. Para restaurar hay que detenerlo.</p>
+        <div class="drop" id="bkDrop">Arrastra aquí un respaldo o un mundo en <b>.zip</b> para subirlo, o <label class="link">elígelo<input type="file" id="bkInput" accept=".zip" hidden></label></div>
+        <div class="toolbar" style="align-items:center">
+          <span style="font-weight:600">Respaldo automático del mundo cada</span>
+          <select id="bkAuto"><option value="0">Desactivado</option><option value="1">1 hora</option><option value="3">3 horas</option><option value="6">6 horas</option><option value="12">12 horas</option><option value="24">24 horas</option></select>
+          <span style="font-weight:600">guardar los últimos</span><input id="bkKeep" type="number" min="1" style="width:80px">
+          <button class="btn small" id="bkSave">Guardar</button>
+        </div>
+      </div>
+      <div class="gui"><ul id="bkList" class="flist slot" style="margin:0"></ul><p class="muted" id="bkDir"></p></div>
+    </section>
+
+    <!-- TEXTURAS -->
+    <section id="page-packs" class="page hidden">
+      <h2>Texturas</h2>
+      <p class="muted">Sube un resource pack <b>.zip</b> y actívalo: el panel lo aloja y configura el servidor para que los jugadores lo descarguen al entrar. Deben poder acceder al puerto del panel (<span id="panelPort"></span>).</p>
+      <div class="gui">
+        <div class="drop" id="packDrop">Arrastra aquí tu pack <b>.zip</b> o <label class="link">elígelo<input type="file" id="packInput" multiple accept=".zip" hidden></label></div>
+        <label class="check"><input type="checkbox" id="packRequired"> Obligatorio (expulsa a quien lo rechace)</label>
+        <div id="packActive" style="margin:8px 0"></div>
+        <ul id="packList" class="flist slot"></ul>
+      </div>
+    </section>
+
+    <!-- ARCHIVOS -->
+    <section id="page-files" class="page hidden">
+      <h2>Archivos</h2>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="toolbar">
+        <label class="btn small">Subir archivos<input type="file" id="fileInput" multiple hidden></label>
+        <button class="btn small" id="newFolder">Nueva carpeta</button>
+        <button class="btn small" id="newFile">Nuevo archivo</button>
+      </div>
+      <div class="gui" style="padding:8px"><ul id="fileList" class="flist slot" style="margin:0"></ul></div>
+    </section>
+
+    <!-- APP DEL CELULAR -->
+    <section id="page-phone" class="page hidden">
+      <h2>App del celular</h2>
+      <p class="muted">Modera tu servidor desde el teléfono: dar ítems, teletransportar, curar, cambiar el modo de juego, expulsar… Se instala en la pantalla de inicio como una app.</p>
+      <div class="gui" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
+        <div class="slot" style="padding:10px;background:#fff"><img id="qrImg" alt="QR" style="width:220px;height:220px;image-rendering:pixelated;display:block"></div>
+        <div style="flex:1;min-width:260px">
+          <h3>1. Escanea el código con la cámara del celular</h3>
+          <p style="margin:0 0 8px">El celular tiene que estar conectado a <b>tu mismo Wi-Fi</b>. Se abrirá: <br><code id="phoneUrl" style="color:#fff"></code></p>
+          <h3>2. Entra con la contraseña del panel</h3>
+          <h3>3. Instálala</h3>
+          <p style="margin:0">Android (Chrome): menú <b>⋮</b> → <b>Añadir a pantalla de inicio</b>. iPhone (Safari): <b>Compartir</b> → <b>Añadir a pantalla de inicio</b>.</p>
+          <p style="margin:10px 0 0"><a class="btn small" href="/movil.html" target="_blank">Abrir la app aquí para probarla</a></p>
+        </div>
+      </div>
+      <div class="gui">
+        <h3>📲 App Android (APK)</h3>
+        <div id="apkBox" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"></div>
+      </div>
+      <div class="gui">
+        <h3>¿Y desde fuera de casa (con datos móviles)?</h3>
+        <p style="margin:0">En playit.gg crea un túnel <b>TCP</b> hacia <code style="color:#fff">127.0.0.1</code> puerto <code style="color:#fff" id="phonePort"></code> (el del panel) y abre en el celular <code style="color:#fff">http://DIRECCIÓN-DE-PLAYIT/movil.html</code>. Usa una contraseña del panel fuerte: cualquiera con la dirección podría intentar entrar.</p>
+      </div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="page-settings" class="page hidden">
+      <h2>Ajustes del panel</h2>
+      <div class="gui">
+      <form id="setForm" class="form">
+        <label>Tu nombre en Minecraft (para los atajos de teletransporte)<input name="myPlayer" placeholder="ej: Steve"></label>
+        <label>Carpeta del servidor<input name="serverDir" placeholder="C:\MinecraftServer"></label>
+        <label>Carpeta de tu Minecraft (para las fotos de los ítems; vacío = la normal .minecraft)<input name="minecraftDir" placeholder="C:\Users\TU-USUARIO\AppData\Roaming\.minecraft"></label>
+        <label>Archivo .jar del servidor<input name="jar" placeholder="server.jar"></label>
+        <label>Ruta de Java<input name="javaPath" placeholder="java"></label>
+        <div class="row">
+          <label>RAM mínima<input name="minRam" placeholder="1G"></label>
+          <label>RAM máxima<input name="maxRam" placeholder="4G"></label>
+        </div>
+        <label>Argumentos extra de Java<input name="extraArgs" placeholder="-XX:+UseG1GC"></label>
+        <label>Comando de inicio personalizado (opcional; Forge moderno: run.bat nogui)<input name="startCommand"></label>
+        <label>Dirección pública (IP o dominio, para texturas y para mostrar)<input name="publicAddress" placeholder="vacío = IP de tu red local"></label>
+        <label>Puerto del panel<input name="port" type="number"></label>
+        <label class="check"><input type="checkbox" name="autoRestart"> Reiniciar automáticamente si el servidor se cae</label>
+        <label>Nueva contraseña del panel<input name="password" type="password" placeholder="vacío = no cambiar"></label>
+        <button class="btn green">Guardar ajustes</button>
+        <p class="muted">Cambiar el puerto requiere reiniciar MinePanel.</p>
+      </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- EDITOR -->
+<div id="editor" class="modal hidden">
+  <div class="modal-card gui">
+    <div class="modal-head"><b id="edName"></b><span>
+      <button class="btn green small" id="edSave">Guardar</button>
+      <button class="btn small" id="edClose">Cerrar</button></span></div>
+    <textarea id="edText" spellcheck="false"></textarea>
+  </div>
+</div>
+<!-- DAR ÍTEM (igual que en la app del celular) -->
+<div id="giveModal" class="modal hidden">
+  <div class="modal-card gui gv-card">
+    <div class="modal-head"><b>🎁 Dar ítem</b><span><button class="btn small" id="gvClose">Cerrar</button></span></div>
+    <div class="gv-top">
+      <label>Para <select id="gvWho"></select></label>
+      <input id="gvQ" placeholder="Buscar ítem… (también de tus mods)" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="gv-cats" id="gvCats"></div>
+    <div class="gv-title" id="gvTitle">Populares</div>
+    <div class="gv-list" id="gvList"></div>
+    <div class="gv-bottom">
+      <span>Cantidad</span>
+      <span class="gv-qty" id="gvQty"><button class="btn small green" data-q="1">1</button><button class="btn small" data-q="8">8</button><button class="btn small" data-q="16">16</button><button class="btn small" data-q="32">32</button><button class="btn small" data-q="64">64</button></span>
+      <input id="gvNum" type="number" min="1" max="6400" value="1" title="Otra cantidad">
+      <button class="btn green" id="gvGive" disabled>Elige un ítem</button>
+    </div>
+    <div class="gv-hint">Consejo: doble clic en un ítem para darlo al momento.</div>
+  </div>
+</div>
+<div id="pmenu" class="pmenu hidden"></div>
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
